@@ -1,5 +1,5 @@
 # Restaurant Management API
-
+Deployment LINK : https://restaurant-management-api-kebt.onrender.com/Users
 A RESTful API built using Node.js, Express.js, MongoDB, Mongoose, JWT authentication, and bcryptjs. The API allows users to register and log in, manage restaurants, and manage restaurant menu items.
 
 ## Features
