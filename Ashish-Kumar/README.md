@@ -47,3 +47,4 @@ Server starts on `http://localhost:5000` by default.
 | DELETE | /menu/:id | Yes | Delete menu item |
 
 For protected routes, add header: `Authorization: Bearer <token>` (token returned from /login).
+## LIVE LINK: https://assignment-3-restaurant-management-api-1-gp60.onrender.com
