@@ -1,11 +1,14 @@
 services:
   - type: web
     name: restaurant-management-api
-    env: node
-    buildCommand: npm install
+    runtime: node
+    rootDir: Aryaa_Bhadane
+    buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /test
     envVars:
+      - key: NODE_ENV
+        value: production
       - key: MONGO_URI
         sync: false
       - key: JWT_SECRET
