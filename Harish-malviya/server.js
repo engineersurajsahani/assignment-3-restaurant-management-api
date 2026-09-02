@@ -1,5 +1,5 @@
 const express = require("express");
-const bcrypt = require("bcryptjs");
+const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const dotenv = require("dotenv");
 
@@ -78,8 +78,10 @@ app.use("/", restaurantRouter);
 
 connectDB()
     .then(() => {
-        app.listen(4000, () => {
-            console.log("Server running on port 4000");
+        const port = process.env.PORT || 4000;
+
+        app.listen(port, () => {
+            console.log(`Server running on port ${port}`);
         });
     })
     .catch(err => console.log(err));

@@ -3,7 +3,11 @@
 const mongoose = require('mongoose');
 
 const connectDB = async () => {
-    const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/authDB';
+    const mongoUri = process.env.MONGO_URI;
+
+    if (!mongoUri) {
+        throw new Error('MONGO_URI is not configured');
+    }
 
     if (mongoose.connection.readyState === 1 || mongoose.connection.readyState === 2) {
         return mongoose.connection;
