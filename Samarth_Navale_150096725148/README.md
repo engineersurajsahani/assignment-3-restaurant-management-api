@@ -1,18 +1,27 @@
 # Restaurant Management API
 
-Assignment 3 — Samarth Navale, Roll no: 150096725148
+🚀 **Live Deployment Links:**
+- **Render:** [https://samarth-assignment-3-restaurant-management-api.onrender.com](https://samarth-assignment-3-restaurant-management-api.onrender.com)
+- **Vercel:** [https://samarth-assignment-3-restaurant-management-api.vercel.app](https://samarth-assignment-3-restaurant-management-api.vercel.app)
 
-A restaurant management REST API built with Express and MongoDB, with JWT authentication on all write routes. Restaurants own menu items through a foreign key.
+---
 
-## Tech stack
+- **Name:** Samarth Navale
+- **Roll No:** 150096725148
+- **Cohort:** Sam Altman
 
-- Express 5
-- MongoDB via Mongoose
-- jsonwebtoken for auth tokens
-- bcryptjs for password hashing
-- dotenv for config
+---
 
-## Project structure
+A restaurant management REST API built with Express 5 and MongoDB, featuring JWT authentication on write routes. Restaurants own menu items through a foreign key association (`restaurantId`).
+
+## Tech Stack
+
+- **Framework:** Express 5
+- **Database:** MongoDB via Mongoose
+- **Authentication:** JSON Web Tokens (`jsonwebtoken`) & `bcryptjs` for password hashing
+- **Configuration:** `dotenv`
+
+## Project Structure
 
 ```
 Samarth_Navale_150096725148/
@@ -34,106 +43,120 @@ Samarth_Navale_150096725148/
 │   ├── auth.js
 │   └── logger.js
 ├── .env
+├── .env.example
+├── render.yaml
+├── vercel.json
+├── package.json
 └── server.js
 ```
 
-## Setup
+## Quick Start (Local Setup)
 
-Requires Node.js and MongoDB connection URI configured in `.env`.
+1. **Navigate to project folder:**
+   ```bash
+   cd Samarth_Navale_150096725148
+   ```
 
-```bash
-npm install
-npm start          # or: npm run dev
-```
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-Server runs at `http://localhost:3000`.
+3. **Configure Environment Variables:**
+   Create `.env` based on `.env.example`:
+   ```env
+   PORT=3000
+   MONGO_URI=mongodb://127.0.0.1:27017/restaurantDB
+   JWT_SECRET=your_jwt_secret
+   JWT_EXPIRES_IN=1h
+   ```
 
-### Environment variables
+4. **Run the server:**
+   - Development mode: `npm run dev`
+   - Production mode: `npm start`
+
+Server will be running at `http://localhost:3000`.
+
+## Environment Variables
 
 | Variable | Notes |
 |---|---|
-| `PORT` | port the server listens on, defaults to `3000` |
-| `MONGO_URI` | MongoDB connection string |
-| `JWT_SECRET` | secret used to sign tokens |
-| `JWT_EXPIRES_IN` | token lifetime, e.g. `1h` |
+| `PORT` | Port the server listens on (default: `3000`) |
+| `MONGO_URI` | MongoDB connection URI string |
+| `JWT_SECRET` | Secret key used for signing JWT tokens |
+| `JWT_EXPIRES_IN` | JWT lifetime (e.g. `1h`, `7d`) |
 
-## Data models
+## Data Models
 
-**User**
-
-| Field | Type | Notes |
+### User Schema (`models/Users.js`)
+| Field | Type | Rules |
 |---|---|---|
-| `username` | String | required, unique |
-| `email` | String | required, unique |
-| `password` | String | required, bcrypt hashed |
+| `username` | String | Required, Unique |
+| `email` | String | Required, Unique |
+| `password` | String | Required, Hashed via bcrypt |
 
-**Restaurant**
-
-| Field | Type | Notes |
+### Restaurant Schema (`models/Restaurants.js`)
+| Field | Type | Rules |
 |---|---|---|
-| `name` | String | required |
-| `city` | String | required |
-| `address` | String | required |
-| `cuisine` | String | required |
-| `rating` | Number | required, 0 to 5 |
+| `name` | String | Required |
+| `city` | String | Required |
+| `address` | String | Required |
+| `cuisine` | String | Required |
+| `rating` | Number | Required (0 to 5) |
 
-**MenuItem**
-
-| Field | Type | Notes |
+### MenuItem Schema (`models/MenuItems.js`)
+| Field | Type | Rules |
 |---|---|---|
-| `restaurantId` | ObjectId | required, foreign key referencing `Restaurants` |
-| `name` | String | required |
-| `price` | Number | required, cannot be negative |
-| `isAvailable` | Boolean | defaults to `true` |
+| `restaurantId` | ObjectId | Required, FK referencing `Restaurants` |
+| `name` | String | Required |
+| `price` | Number | Required, non-negative |
+| `isAvailable` | Boolean | Default `true` |
 
-Both schemas use `{ timestamps: true }`. Deleting a restaurant also deletes its menu items.
+*(Deleting a restaurant automatically deletes all associated menu items).*
 
 ## Authentication
 
-Register, then log in to get a token. Send it on protected routes as:
+Register a user and log in to receive a JWT token. Send the token in protected endpoint headers:
 
-```
+```http
 Authorization: Bearer <token>
 ```
 
-A missing, invalid or expired token returns `401`.
+Missing, invalid, or expired tokens will receive a `401 Unauthorized` response.
 
-## Endpoints
+## API Endpoints
 
-**Auth**
-
-| Method | Route | Token | Description |
+### 🔑 Authentication Routes
+| Method | Endpoint | Auth Required | Description |
 |---|---|---|---|
-| POST | `/register` | no | create an account |
-| POST | `/login` | no | log in, returns a JWT |
+| `POST` | `/register` | No | Register a new user |
+| `POST` | `/login` | No | Login and obtain JWT token |
 
-**Restaurants**
-
-| Method | Route | Token | Description |
+### 🍽️ Restaurant Routes
+| Method | Endpoint | Auth Required | Description |
 |---|---|---|---|
-| GET | `/restaurants` | no | list all restaurants |
-| GET | `/restaurants/top` | no | top 5 restaurants by rating |
-| GET | `/restaurants/:id` | no | get one restaurant |
-| POST | `/restaurants` | yes | create a restaurant |
-| PUT | `/restaurants/:id` | yes | update a restaurant |
-| DELETE | `/restaurants/:id` | yes | delete a restaurant and its menu items |
+| `GET` | `/restaurants` | No | List all restaurants |
+| `GET` | `/restaurants/top` | No | Get top 5 rated restaurants |
+| `GET` | `/restaurants/:id` | No | Get single restaurant by ID |
+| `POST` | `/restaurants` | Yes | Create a new restaurant |
+| `PUT` | `/restaurants/:id` | Yes | Update a restaurant |
+| `DELETE` | `/restaurants/:id` | Yes | Delete a restaurant & its menu items |
 
-**Menu**
-
-| Method | Route | Token | Description |
+### 📋 Menu Routes
+| Method | Endpoint | Auth Required | Description |
 |---|---|---|---|
-| GET | `/restaurants/:id/menu` | no | list a restaurant's menu items |
-| POST | `/restaurants/:id/menu` | yes | add a menu item to a restaurant |
-| PUT | `/menu/:id` | yes | update a menu item |
-| DELETE | `/menu/:id` | yes | delete a menu item |
+| `GET` | `/restaurants/:id/menu` | No | List menu items for a restaurant |
+| `POST` | `/restaurants/:id/menu` | Yes | Add menu item to a restaurant |
+| `PUT` | `/menu/:id` | Yes | Update menu item details |
+| `DELETE` | `/menu/:id` | Yes | Remove menu item |
 
-## Status codes
+## HTTP Status Codes
 
-| Code | When |
+| Code | Meaning |
 |---|---|
-| 200 | successful read, update or delete |
-| 201 | resource created |
-| 400 | missing or invalid field, or a malformed id |
-| 401 | bad credentials, or a missing/invalid/expired token |
-| 404 | resource not found, or unknown route |
-| 500 | server error |
+| `200` | OK (Successful fetch, update, or deletion) |
+| `201` | Created (Resource successfully created) |
+| `400` | Bad Request (Missing/invalid parameters) |
+| `401` | Unauthorized (Missing or invalid JWT token) |
+| `404` | Not Found (Resource or route not found) |
+| `500` | Internal Server Error |

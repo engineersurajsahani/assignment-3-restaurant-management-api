@@ -27,7 +27,12 @@ server.use((req, res) => {
 const serverPort = process.env.PORT || 3000;
 
 connectDatabase().then(() => {
-  server.listen(serverPort, () => {
-    console.log(`server is running on port ${serverPort}!!`);
-  });
+  if (process.env.NODE_ENV !== "test") {
+    server.listen(serverPort, () => {
+      console.log(`server is running on port ${serverPort}!!`);
+    });
+  }
 });
+
+module.exports = server;
+
