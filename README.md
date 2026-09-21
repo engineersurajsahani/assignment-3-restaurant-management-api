@@ -1,256 +1,375 @@
-# 🍽️ Assignment 03: Restaurant Management REST API with JWT
-> **Track:** Backend Development | **Level:** Intermediate | **Estimated Time:** 6–8 Hours  
-> **Tech Stack:** Node.js, Express.js, MongoDB Atlas, Mongoose, JWT (jsonwebtoken), bcryptjs, dotenv
+# 🍽️ Restaurant Management System
 
----
+A full-stack Restaurant Management System that allows restaurant managers to manage restaurants, menus, and user authentication through a simple and responsive web interface.
 
-## 📌 1. Objective & Overview
+The project consists of a React frontend and a Node.js/Express backend connected to MongoDB.
 
-Develop a cloud-connected RESTful API for a Restaurant & Menu Ordering Management System using **MongoDB Atlas** and **JSON Web Tokens (JWT)**. Students will build relational document links with Mongoose (`ref` and `populate`), protect sensitive administrative routes using custom JWT Bearer middleware, and manage cloud environment configurations with `dotenv`.
+## 🌐 Live Demo
 
-### Key Learning Outcomes:
-- Configuring and connecting to cloud-hosted databases (**MongoDB Atlas Cluster**).
-- Stateless token-based authentication using **JWT** and secure password hashing with **bcryptjs**.
-- Establishing parent-child document relationships between **Restaurants** and **Menu Items** (`ObjectId` references).
-- Creating custom Bearer Token authentication middleware (`Authorization: Bearer <token>`).
-- Implementing complex database sorting and limiting (e.g. Top 5 highest-rated restaurants).
+https://restaurant-api-bq5c.vercel.app
 
----
+## ✨ Features
 
-## 🛠️ 2. Tech Stack & Dependencies
+- 🔐 User Registration and Login
+- 🔑 User Authentication
+- 🍽️ Restaurant Management
+- 📋 Menu Management
+- ➕ Add Restaurants and Menu Items
+- ✏️ Update Restaurant and Menu Information
+- 🗑️ Delete Restaurants and Menu Items
+- 📊 Restaurant Management Dashboard
+- 🌐 RESTful API
+- 🗄️ MongoDB Database Integration
+- 🔒 Environment Variable Configuration
+- 📱 Responsive User Interface
+- 🚀 Deployed Frontend and Backend
 
-```bash
-# Initialize project
-npm init -y
+## 🛠️ Tech Stack
 
-# Install runtime dependencies
-npm install express mongoose jsonwebtoken bcryptjs dotenv
+### Frontend
 
-# Install development dependencies
-npm install -D nodemon
-```
+- React.js
+- Vite
+- JavaScript
+- HTML5
+- CSS3
 
----
+### Backend
 
-## 🗄️ 3. Database Schemas & Data Models
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT Authentication
+- CORS
 
-### 1. Restaurant Model (`models/Restaurant.js`)
-```javascript
-const mongoose = require('mongoose');
+### Deployment
 
-const restaurantSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: [true, 'Restaurant name is required'],
-    trim: true
-  },
-  city: {
-    type: String,
-    required: [true, 'City is required'],
-    trim: true
-  },
-  address: {
-    type: String,
-    required: [true, 'Address is required']
-  },
-  cuisine: {
-    type: String,
-    required: [true, 'Cuisine type is required (e.g., Italian, Indian, Chinese)'],
-    trim: true
-  },
-  rating: {
-    type: Number,
-    min: [0, 'Rating cannot be less than 0'],
-    max: [5, 'Rating cannot exceed 5'],
-    default: 0
-  }
-}, { timestamps: true });
+- Vercel – Frontend
+- Render – Backend
+- MongoDB Atlas – Database
 
-module.exports = mongoose.model('Restaurant', restaurantSchema);
-```
-
-### 2. Menu Item Model (`models/MenuItem.js`)
-```javascript
-const mongoose = require('mongoose');
-
-const menuItemSchema = new mongoose.Schema({
-  restaurantId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Restaurant',
-    required: [true, 'Restaurant ID reference is required']
-  },
-  name: {
-    type: String,
-    required: [true, 'Menu item name is required'],
-    trim: true
-  },
-  price: {
-    type: Number,
-    required: [true, 'Price is required'],
-    min: [0, 'Price must be positive']
-  },
-  isAvailable: {
-    type: Boolean,
-    default: true
-  }
-}, { timestamps: true });
-
-module.exports = mongoose.model('MenuItem', menuItemSchema);
-```
-
-### 3. User Model (`models/User.js`)
-```javascript
-const mongoose = require('mongoose');
-
-const userSchema = new mongoose.Schema({
-  username: {
-    type: String,
-    required: true,
-    trim: true
-  },
-  email: {
-    type: String,
-    required: true,
-    unique: true,
-    lowercase: true,
-    trim: true
-  },
-  password: {
-    type: String,
-    required: true,
-    minlength: 6
-  }
-}, { timestamps: true });
-
-module.exports = mongoose.model('User', userSchema);
-```
-
----
-
-## 📋 4. Complete API Specification
-
-### 🔐 Auth Endpoints (Public)
-
-| Method | Endpoint | Description | Request Body Payload | Status Codes |
-|---|---|---|---|---|
-| `POST` | `/api/auth/register` | Register new user, hash password | `{"username":"gordon","email":"gordon@chef.com","password":"michelinPassword"}` | `201 Created`<br>`400 Bad Request` |
-| `POST` | `/api/auth/login` | Authenticate with email/password, returns JWT token | `{"email":"gordon@chef.com","password":"michelinPassword"}` | `200 OK`<br>`401 Unauthorized` |
-
-### 🍽️ Restaurant Endpoints
-
-| Method | Endpoint | Auth Required | Description | Request Body | Status Codes |
-|---|---|:---:|---|---|---|
-| `GET` | `/` | No | API Welcome Status | None | `200 OK` |
-| `GET` | `/api/restaurants` | No | Fetch all restaurants | None | `200 OK` |
-| `GET` | `/api/restaurants/top` | No | Fetch Top 5 restaurants sorted by rating descending | None | `200 OK` |
-| `GET` | `/api/restaurants/:id` | No | Fetch a single restaurant by ID | None | `200 OK`<br>`404 Not Found` |
-| `POST` | `/api/restaurants` | **Yes (JWT)** | Add a new restaurant | `{"name":"Olive Garden","city":"Mumbai","address":"Bandra West","cuisine":"Italian","rating":4.7}` | `201 Created`<br>`401 Unauthorized` |
-| `PUT` | `/api/restaurants/:id` | **Yes (JWT)** | Update restaurant details | `{"rating":4.9}` | `200 OK`<br>`404 Not Found` |
-| `DELETE` | `/api/restaurants/:id` | **Yes (JWT)** | Delete restaurant and its associated menu items | None | `200 OK`<br>`404 Not Found` |
-
-### 🍕 Menu Item Endpoints
-
-| Method | Endpoint | Auth Required | Description | Request Body | Status Codes |
-|---|---|:---:|---|---|---|
-| `GET` | `/api/restaurants/:id/menu` | No | Get all menu items for a specific restaurant | None | `200 OK`<br>`404 Not Found` |
-| `POST` | `/api/restaurants/:id/menu` | **Yes (JWT)** | Add a menu item to a restaurant | `{"name":"Margherita Pizza","price":450,"isAvailable":true}` | `201 Created`<br>`401 Unauthorized` |
-| `PUT` | `/api/menu/:id` | **Yes (JWT)** | Update menu item price/availability | `{"price":480,"isAvailable":false}` | `200 OK`<br>`404 Not Found` |
-| `DELETE` | `/api/menu/:id` | **Yes (JWT)** | Remove a menu item by ID | None | `200 OK`<br>`404 Not Found` |
-
----
-
-## 🔒 5. JWT Authentication Workflow & Middleware
-
-1. **Client Registration/Login**: Client sends credentials to `/api/auth/login`.
-2. **Token Generation**: Server validates credentials and signs a JWT:
-   ```javascript
-   const token = jwt.sign(
-     { id: user._id, email: user.email },
-     process.env.JWT_SECRET,
-     { expiresIn: '24h' }
-   );
-   ```
-3. **Protected Requests**: Client passes header:
-   ```http
-   Authorization: Bearer <jwt_token_string>
-   ```
-4. **JWT Verification Middleware (`middleware/auth.js`)**:
-   ```javascript
-   const jwt = require('jsonwebtoken');
-
-   module.exports = (req, res, next) => {
-     const authHeader = req.headers.authorization;
-     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-       return res.status(401).json({ success: false, message: 'Access Denied: No token provided' });
-     }
-
-     const token = authHeader.split(' ')[1];
-     try {
-       const verified = jwt.verify(token, process.env.JWT_SECRET);
-       req.user = verified;
-       next();
-     } catch (err) {
-       return res.status(401).json({ success: false, message: 'Invalid or expired token' });
-     }
-   };
-   ```
-
----
-
-## 🏗️ 6. Project Architecture
+## 📂 Project Structure
 
 ```text
-assignment-03-restaurant-api/
-├── config/
-│   └── db.js               # MongoDB Atlas connection
-├── controllers/
-│   ├── authController.js   # JWT Auth logic
-│   ├── restaurantController.js # Restaurant CRUD + Top 5 filter
-│   └── menuController.js   # Menu CRUD & restaurant relations
-├── middleware/
-│   ├── auth.js             # JWT verification middleware
-│   └── logger.js           # Request logging middleware
-├── models/
-│   ├── MenuItem.js         # Menu schema with ref to Restaurant
-│   ├── Restaurant.js       # Restaurant schema
-│   └── User.js             # User credentials schema
-├── routes/
-│   ├── authRoutes.js
-│   ├── menuRoutes.js
-│   └── restaurantRoutes.js
-├── .env.example            # PORT, MONGO_URI, JWT_SECRET
-├── .gitignore
-├── package.json
-├── server.js
+restaurant-api/
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── vite.config.js
+│   └── vercel.json
+│
+├── backend/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── package.json
+│   ├── package-lock.json
+│   └── server.js
+│
 └── README.md
 ```
 
----
+## 🔑 Environment Variables
 
-## 🧪 7. Testing & Verification Guide
+Create a `.env` file inside the backend directory:
 
-1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas) and copy the connection URI into `.env`.
-2. Send `POST /api/auth/register` to create an admin account.
-3. Send `POST /api/auth/login` to receive your JWT token.
-4. Set the Bearer token in Postman's **Authorization** tab to test protected endpoints (`POST /api/restaurants`, `POST /api/restaurants/:id/menu`).
-5. Verify `/api/restaurants/top` returns the top 5 highest rated restaurants.
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+```
 
----
+Do not commit the `.env` file to GitHub.
 
-## 📊 8. Grading Rubric (100 Marks)
+Add the following to `.gitignore`:
 
-| Evaluation Component | Marks |
-|---|:---:|
-| **MongoDB Atlas Connection & Data Modeling** (Parent-child restaurant-menu refs) | 25 |
-| **JWT Authentication Flow & Middleware** (Token generation, verification, route protection) | 25 |
-| **Restaurant & Menu CRUD Implementations** (Complete endpoints, cascading delete/checks) | 25 |
-| **Top 5 Filtering & Query Logic** (Sorting, limiting, projection) | 10 |
-| **Clean Architecture, Validation & Error Handling** (Status codes, .env usage) | 15 |
-| **Total Marks** | **100** |
+```text
+.env
+node_modules/
+```
 
----
+## 💻 Local Setup
 
-## 📤 9. Submission Instructions
+### 1. Clone the Repository
 
-- Submit your GitHub repository URL: `itm-assignment-03-restaurant-api`.
-- Include a Postman export with sample requests demonstrating both public and token-protected endpoints.
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd restaurant-api
+```
+
+### 2. Backend Setup
+
+```bash
+cd backend
+npm install
+```
+
+Create the `.env` file with the required environment variables.
+
+Start the backend:
+
+```bash
+npm start
+```
+
+The backend will run on:
+
+```text
+http://localhost:5000
+```
+
+### 3. Frontend Setup
+
+Open another terminal and move to the frontend directory:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend will normally run on:
+
+```text
+http://localhost:5173
+```
+
+## 🔌 API Endpoints
+
+### Authentication
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/register` | Register a new user |
+| POST | `/login` | Login an existing user |
+
+### Restaurants
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/restaurants` | Get all restaurants |
+| GET | `/restaurants/:id` | Get a restaurant by ID |
+| POST | `/restaurants` | Create a restaurant |
+| PUT | `/restaurants/:id` | Update a restaurant |
+| DELETE | `/restaurants/:id` | Delete a restaurant |
+
+### Menu
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/menu` | Get all menu items |
+| GET | `/menu/:id` | Get a menu item by ID |
+| POST | `/menu` | Create a menu item |
+| PUT | `/menu/:id` | Update a menu item |
+| DELETE | `/menu/:id` | Delete a menu item |
+
+## 🩺 API Health Check
+
+The backend provides a health-check endpoint:
+
+```text
+GET /health
+```
+
+Example response:
+
+```json
+{
+  "status": "OK",
+  "message": "Restaurant API is running"
+}
+```
+
+## 🖼️ Screenshots
+
+### Login Page
+
+<img width="2916" height="1762" alt="image" src="https://github.com/user-attachments/assets/9f3beb70-2e94-454c-a3d9-9328fe1aaf18" />
+
+
+### Registration Page
+
+<img width="1468" height="880" alt="Screenshot 2026-08-21 at 10 49 22 PM" src="https://github.com/user-attachments/assets/207acc59-2525-43df-adb1-571792212f70" />
+
+
+### Dashboard
+
+<img width="1462" height="880" alt="Screenshot 2026-08-21 at 1 21 03 AM" src="https://github.com/user-attachments/assets/5288efed-49d1-4f65-b4eb-0373179f01a9" />
+
+
+### Restaurant Management
+
+<img width="1468" height="881" alt="Screenshot 2026-08-21 at 1 25 43 AM" src="https://github.com/user-attachments/assets/5361e581-69c1-4180-a7a8-cdef472fcaf1" />
+
+
+### Menu Management
+
+<img width="1467" height="876" alt="Screenshot 2026-08-21 at 1 22 43 AM" src="https://github.com/user-attachments/assets/0db432d1-36ad-4642-90e6-7fa94e1543e6" />
+
+<img width="1470" height="882" alt="Screenshot 2026-08-21 at 1 22 20 AM" src="https://github.com/user-attachments/assets/73110598-9f6d-48b9-8736-63fac7833269" />
+
+
+## 🔐 Authentication
+
+The application provides authentication for restaurant management users.
+
+Users can:
+
+1. Create an account.
+2. Log in using their credentials.
+3. Access the management dashboard.
+4. Manage restaurants and menu information.
+
+Authentication-related functionality is handled by the backend API.
+
+## 🌍 Deployment
+
+### Frontend – Vercel
+
+The React frontend is deployed using Vercel.
+
+**Live URL:**
+
+https://restaurant-api-bq5c.vercel.app
+
+A `vercel.json` configuration is used to support React client-side routing and ensure routes such as `/dashboard` continue to work correctly after refreshing the page.
+
+### Backend – Render
+
+The Node.js/Express backend is deployed using Render.
+
+**Live URL:**
+
+https://restaurant-api-4ldy.onrender.com
+
+**Health Check:**
+
+https://restaurant-api-4ldy.onrender.com/health
+
+## 🔗 Frontend and Backend Integration
+
+The frontend communicates with the deployed backend through REST API requests.
+
+**Production API Base URL:**
+
+```text
+https://restaurant-api-4ldy.onrender.com
+```
+
+CORS is configured on the backend to allow requests from the deployed Vercel frontend.
+
+## 📁 Important Configuration Files
+
+### `.env`
+
+Stores sensitive configuration such as:
+
+```env
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+```
+
+The `.env` file should never be committed to GitHub.
+
+### `vercel.json`
+
+The frontend uses `vercel.json` to support client-side routing:
+
+```json
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+```
+
+## 🚀 Deployment Flow
+
+```text
+User
+  │
+  ▼
+React Frontend
+  │
+  │ REST API Requests
+  ▼
+Express.js Backend
+  │
+  ▼
+MongoDB Database
+```
+
+**Frontend deployment:**
+
+```text
+GitHub → Vercel
+```
+
+**Backend deployment:**
+
+```text
+GitHub → Render
+```
+
+## 🧪 Testing
+
+The application can be tested locally using:
+
+```text
+Frontend:
+http://localhost:5173
+
+Backend:
+http://localhost:5000
+
+Health Check:
+http://localhost:5000/health
+```
+
+The deployed application can be tested using:
+
+```text
+Frontend:
+https://restaurant-api-bq5c.vercel.app
+
+Backend:
+https://restaurant-api-4ldy.onrender.com
+```
+
+## 🔒 Security
+
+- Sensitive environment variables are stored in `.env`.
+- `.env` is excluded from Git.
+- Authentication is handled by the backend.
+- CORS is configured for the deployed frontend.
+- Database credentials are not stored directly in source code.
+
+## 📌 Future Improvements
+
+- Online table reservation system
+- Order management
+- Payment integration
+- Restaurant analytics
+- Customer management
+- Image upload for menu items
+- Role-based access control
+- Notifications
+- Advanced dashboard statistics
+
+## 👩‍💻 Author
+
+**Jui Tawde**
+
+B.Tech Computer Science Engineering
+
+## 📄 License
+
+This project was developed for academic and learning purposes.
