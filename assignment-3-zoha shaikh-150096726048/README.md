@@ -524,7 +524,7 @@ Through this assignment, the following backend development concepts were impleme
 
 # 👩‍💻 Author
 
-**Mahek Yadav**
+**zoha shaikh**
 
 B.Tech – Computer Science & Engineering
 ITM Skills University
